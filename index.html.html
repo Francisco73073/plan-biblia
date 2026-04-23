@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Lectura Bíblica - IB Getsemaní</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap');
+        
+        :root {
+            /* TEMA WATTPAD (Base) */
+            --bg: #ffffff;
+            --white: #ffffff;
+            --text: #111111;
+            --accent: #FF6122; /* Naranja oficial */
+            --at: #f9f9f9;
+            --nt: #f9f9f9;
+            --sa: #f9f9f9;
+            --fixed: #fff3ed;
+            --border: #eeeeee;
+            --progress-empty: #f0f0f0;
+            --progress-fill: #FF6122;
+            --danger: #ff4d4d;
+            --overlay: rgba(0,0,0,0.5);
+        }
+
+        /* TEMAS ADICIONALES */
+        .theme-blue { --accent: #87a5c7; --progress-fill: #a0c4ff; --fixed: #f0f7ff; }
+        .theme-mint { --bg: #f5fff9; --white: #ffffff; --text: #2d4a3e; --accent: #95d5b2; --at: #d8f3dc; --nt: #b7e4c7; --sa: #95d5b2; --fixed: #ebfcf2; --border: #d0f0e0; --progress-fill: #74c69d; }
+        .theme-white { --bg: #ffffff; --white: #f8f9fa; --text: #222222; --accent: #5a5a5a; --at: #f0f0f0; --nt: #e8e8e8; --sa: #e0e0e0; --fixed: #f1f3f5; --border: #dddddd; --progress-fill: #b5ead7; }
+        .theme-dark { --bg: #000000; --white: #1a1a1a; --text: #e0e0e0; --accent: #FF6122; --at: #3d322d; --nt: #2d3d34; --sa: #3d2d34; --fixed: #2d343d; --progress-empty: #333333; --progress-fill: #FF6122; --border: #333333; }
+        .theme-maroon { --bg: #2d0a0a; --white: #3d1414; --text: #f8d7da; --accent: #ff6b6b; --at: #4d1a1a; --nt: #2d0a0a; --sa: #3d1414; --fixed: #5d2424; --border: #5d2424; --progress-fill: #ff6b6b; }
+
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        body.font-serif { font-family: 'Noto Serif', serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh;
+            transition: background 0.3s ease;
+        }
+
+        .verse-top {
+            width: 100%; background: var(--accent); color: white;
+            padding: 12px 20px; text-align: center; font-style: italic;
+            font-weight: 600; font-size: 0.8rem; box-sizing: border-box;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .container { width: 94%; max-width: 480px; padding: 10px 0; position: relative; }
+        
+        .top-nav {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            padding: 20px 0 10px 0;
+            width: 100%;
+        }
+
+        .streak-container {
+            justify-self: start;
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--white); padding: 6px 12px; border-radius: 50px;
+            color: var(--accent);
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            flex-shrink: 0;
+        }
+        .streak-container span:first-child { font-size: 24px; line-height: 1; }
+        .streak-container span:last-child { font-size: 0.75rem; font-weight: 900; text-transform: uppercase; white-space: nowrap; }
+
+        header { justify-self: center; text-align: center; padding: 0 10px; }
+        h1 { font-weight: 800; color: var(--text); margin: 0; font-size: 1.6rem; letter-spacing: -0.5px; line-height: 1.1; }
+        .user-subtitle { font-size: 0.9rem; opacity: 0.5; font-weight: 600; color: var(--text); margin-top: 2px; }
+
+        .config-btn {
+            justify-self: end;
+            background: none; border: none; color: #999;
+            cursor: pointer; padding: 8px; transition: 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .config-btn:hover { color: var(--accent); opacity: 1; }
+
+        .card {
+            background: var(--white); padding: 22px; border-radius: 12px;
+            border: 1px solid var(--border); margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+
+        .progress-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+        #prog-txt { font-weight: 800; font-size: 0.75rem; color: var(--accent); text-transform: uppercase; }
+        #prog-fraction { font-size: 0.7rem; font-weight: 600; opacity: 0.4; }
+
+        .bar-bg { background: var(--progress-empty); height: 8px; border-radius: 10px; overflow: hidden; }
+        #bar-fill { background: var(--progress-fill); height: 100%; width: 0%; transition: width 0.8s ease; }
+
+        .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 20px; width: 100%; border-bottom: 1px solid var(--border); }
+        .tab-btn {
+            padding: 12px 0; border: none; background: transparent;
+            cursor: pointer; font-weight: 700; color: #bbbbbb; font-size: 0.6rem; transition: 0.2s;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+        .view { background: var(--white); min-height: 300px; }
+        .hidden { display: none; }
+
+        .check-item {
+            display: flex; align-items: center; padding: 18px; margin: 12px 0;
+            border-radius: 10px; font-size: 0.95rem; cursor: pointer; transition: 0.2s;
+            border: 1px solid var(--border); background: #fdfdfd;
+        }
+        .check-item:hover { border-color: var(--accent); background: #fff; }
+        .fixed-reading { background: var(--fixed); border-color: var(--accent); border-width: 1.5px; }
+        input[type="checkbox"] { width: 20px; height: 20px; margin-right: 15px; accent-color: var(--accent); cursor: pointer; }
+
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-height: 400px; overflow-y: auto; padding: 5px; }
+        .grid-day { padding: 14px 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; text-align: center; font-size: 0.85rem; cursor: pointer; font-weight: 600; color: #777; }
+        .grid-day.complete { background: var(--accent); border-color: var(--accent); color: white; }
+        .grid-day.active-day { border: 2px solid var(--accent); color: var(--accent); }
+
+        .pregunta-item { margin-bottom: 18px; }
+        .pregunta-item label { display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 8px; color: #999; text-transform: uppercase; }
+
+        input[type="text"], input[type="date"], textarea, select {
+            width: 100%; padding: 14px; border-radius: 8px; border: 1px solid var(--border);
+            background: #f9f9f9; color: var(--text); font-size: 0.95rem; outline: none; box-sizing: border-box;
+            transition: 0.2s;
+        }
+        input:focus, textarea:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(255, 97, 34, 0.05); }
+
+        .btn-guardar {
+            width: 100%; padding: 16px; border: none; border-radius: 50px; background: var(--accent);
+            color: white; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 0.9rem; text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(255, 97, 34, 0.2); margin-top: 10px;
+        }
+        .btn-guardar:active { transform: scale(0.98); }
+
+        .btn-backup-alt { 
+            width: 100%; background: transparent; color: var(--accent); padding: 14px; 
+            border-radius: 50px; border: 2px solid var(--accent); cursor: pointer; 
+            font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-bottom: 25px; text-transform: uppercase;
+        }
+
+        #feedback-toast {
+            position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+            background: #222; color: white; padding: 12px 30px; border-radius: 50px;
+            font-weight: 600; font-size: 0.85rem; z-index: 3000; display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .folder-title {
+            background: #f9f9f9; padding: 14px; border-radius: 10px;
+            font-size: 0.9rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+            border: 1px solid var(--border); margin-bottom: 12px;
+        }
+
+        .history-card { border: 1px solid var(--border); padding: 18px; border-radius: 12px; margin-bottom: 15px; background: #fff; }
+        .history-date { font-weight: 800; color: var(--accent); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px; border-bottom: 1px solid #f8f8f8; padding-bottom: 8px; display: flex; justify-content: space-between; }
+        .history-entry strong { display: block; font-size: 0.65rem; color: #999; text-transform: uppercase; margin-bottom: 4px; }
+        .history-entry { font-size: 0.9rem; margin-bottom: 12px; line-height: 1.5; }
+
+        .modal-overlay {
+            position: fixed; top:0; left:0; width: 100%; height: 100%; background: var(--overlay);
+            display: none; align-items: center; justify-content: center; z-index: 2000; backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 15px; max-width: 360px; width: 90%; box-shadow: 0 15px 50px rgba(0,0,0,0.2); }
+        .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-btns button { flex: 1; padding: 14px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; text-transform: uppercase; font-size: 0.75rem; }
+
+        .theme-dots { display: flex; gap: 12px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+        .dot { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: 0.2s; }
+        .dot.active { border-color: #ddd; transform: scale(1.15); }
+
+        footer { margin: 60px 0; opacity: 0.3; }
+        .church-name-footer { font-weight: 700; font-size: 0.75rem; color: var(--text); text-align: center; text-transform: uppercase; letter-spacing: 4px; }
+
+        .bible-btn-go { background: var(--accent); color: white; padding: 18px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; text-transform: uppercase; width: 100%; margin-top: 15px; box-shadow: 0 4px 15px rgba(255, 97, 34, 0.2); }
+    </style>
+</head>
+<body>
+
+<div id="feedback-toast"></div>
+
+<div class="verse-top">
+    "Lámpara es a mis pies tu palabra, Y lumbrera a mi camino." — Salmos 119:105
+</div>
+
+<div class="container">
+    <div class="top-nav">
+        <!-- RACHA -->
+        <div class="streak-container" id="streak-box" title="Días seguidos escribiendo tu diario (Tolerancia de 1 día)">
+            <span>🔥</span> <span id="streak-count">0 DÍAS</span>
+        </div>
+
+        <!-- TÍTULO CENTRADO -->
+        <header>
+            <h1>Plan de Lectura</h1>
+            <div id="user-header-name" class="user-subtitle">Francisco Solares</div>
+        </header>
+
+        <!-- CONFIGURACIÓN RESTAURADA -->
+        <button class="config-btn" onclick="openConfigModal()" title="Configuración">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="progress-header">
+            <span id="prog-txt">PROGRESO: 0%</span>
+            <span id="prog-fraction">0 / 365 días</span>
+        </div>
+        <div class="bar-bg"><div id="bar-fill"></div></div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="t-hoy" onclick="showTab('hoy')">Hoy</button>
+        <button class="tab-btn" id="t-plan" onclick="showTab('plan')">Plan</button>
+        <button class="tab-btn" id="t-diario" onclick="showTab('diario')">Diario</button>
+        <button class="tab-btn" id="t-historial" onclick="showTab('historial')">Hist</button>
+        <button class="tab-btn" id="t-lectura" onclick="showTab('lectura')">Biblia</button>
+    </div>
+
+    <div id="v-hoy" class="view">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 id="day-title-hoy" style="margin:0; font-weight: 800; color: var(--text); font-size: 1.2rem;">Día 1</h2>
+            <div id="status-tag" style="padding: 6px 15px; border-radius: 20px; font-size: 0.6rem; font-weight: 900; background: #eee; color: #999; text-transform: uppercase;">PENDIENTE</div>
+        </div>
+        <div id="list"></div>
+    </div>
+
+    <div id="v-plan" class="view hidden">
+        <div class="grid" id="grid"></div>
+    </div>
+
+    <div id="v-diario" class="view hidden">
+        <div class="diario-header" style="text-align: center; margin-bottom: 25px;">
+            <h2 style="font-weight: 900; font-size: 1.3rem; text-transform: uppercase; color: var(--text); letter-spacing: -0.5px;">Diario Espiritual</h2>
+        </div>
+        <div class="diario-seccion">
+            <div class="pregunta-item"><label>Fecha.</label><input type="date" id="diario-fecha" onchange="cargarDiario()"></div>
+            <div class="pregunta-item"><label>Cita biblica</label><input type="text" id="diario-cita" placeholder="Ej. Juan 3:16"></div>
+            <div class="pregunta-item"><label>¿Qué me dijo Dios en este pasaje?</label><textarea id="diario-q1" rows="4" placeholder="Escribe tu reflexión..."></textarea></div>
+            <div class="pregunta-item"><label>¿Cuál es mi respuesta?</label><textarea id="diario-q2" rows="4" placeholder="Tu respuesta u oración..."></textarea></div>
+            <div class="pregunta-item"><label>Experiencia del día</label><textarea id="diario-q3" rows="4" placeholder="Lo vivido hoy..."></textarea></div>
+            <button class="btn-guardar" onclick="guardarDiario()">Guardar Registro</button>
+        </div>
+    </div>
+
+    <div id="v-historial" class="view hidden">
+        <button class="btn-backup-alt" onclick="compartirTodoHTML()">COMPARTIR DIARIO (HTML)</button>
+        <div style="margin-bottom: 20px;">
+            <input type="text" id="historial-search" placeholder="🔍 Buscar palabras clave..." oninput="cargarHistorial()" style="border-radius: 50px;">
+        </div>
+        <div id="historial-lista"></div>
+    </div>
+
+    <div id="v-lectura" class="view hidden">
+        <div class="setting-group"><label>Testamento</label><select id="bible-testament" onchange="updateBibleBooks()"><option value="at">Antiguo Testamento</option><option value="nt">Nuevo Testamento</option></select></div>
+        <div class="setting-group" style="margin-top:10px;"><label>Libro</label><select id="bible-book" onchange="updateBibleChapters()"></select></div>
+        <div class="setting-group" style="margin-top:10px;"><label>Capítulo</label><select id="bible-chapter"></select></div>
+        <div class="setting-group" style="margin-top:10px;"><label>Plataforma</label><select id="bible-platform"><option value="youversion">YouVersion</option><option value="biblegateway">BibleGateway</option></select></div>
+        <button class="bible-btn-go" onclick="goToBible()">Abrir Pasaje</button>
+    </div>
+
+    <div id="config-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="text-align: center; margin-bottom: 25px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;">Configuración</h3>
+            <div class="setting-group"><label>Nombre y Apellido</label><input type="text" id="user-name-input"></div>
+            <div class="setting-group" style="margin-top:20px;"><label>Meta de lectura</label>
+                <select id="config-plan-selector">
+                    <option value="30">Reto Extremo (1 Mes)</option>
+                    <option value="60">Plan Intenso (2 Meses)</option>
+                    <option value="90">Plan Equilibrado (3 Meses)</option>
+                    <option value="120">Plan Constante (4 Meses)</option>
+                    <option value="180">Plan Semestral (6 Meses)</option>
+                    <option value="365" selected>Plan Anual Getsemaní (1 Año)</option>
+                </select>
+            </div>
+            <div class="setting-group" style="margin-top:20px;"><label>Tipo de Letra</label><select id="config-font-selector" onchange="updateAppFont()"><option value="sans">Moderna (Sans)</option><option value="serif">Elegante (Serif)</option></select></div>
+            <div class="setting-group" style="margin-top:20px;">
+                <label>Color de Tema</label>
+                <div class="theme-dots">
+                    <div class="dot" data-theme="" style="background: #FF6122;" onclick="setTheme('', this)"></div>
+                    <div class="dot" data-theme="theme-blue" style="background: #87a5c7;" onclick="setTheme('theme-blue', this)"></div>
+                    <div class="dot" data-theme="theme-mint" style="background: #b7e4c7;" onclick="setTheme('theme-mint', this)"></div>
+                    <div class="dot" data-theme="theme-white" style="background: #ffffff; border: 1px solid #ddd;" onclick="setTheme('theme-white', this)"></div>
+                    <div class="dot" data-theme="theme-dark" style="background: #333;" onclick="setTheme('theme-dark', this)"></div>
+                    <div class="dot" data-theme="theme-maroon" style="background: #4a0e0e;" onclick="setTheme('theme-maroon', this)"></div>
+                </div>
+            </div>
+            <div class="modal-btns" style="margin-top: 30px;"><button onclick="saveConfig()" style="background: var(--accent); color: white; width: 100%;">GUARDAR</button></div>
+        </div>
+    </div>
+
+    <div id="delete-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="color: var(--danger); font-weight: 800; text-align: center; text-transform: uppercase;">Borrar Nota</h3>
+            <p style="text-align: center; font-size: 0.9rem; opacity: 0.6; margin: 15px 0;">¿Deseas eliminar el registro del <strong id="delete-date-label"></strong>?</p>
+            <div class="modal-btns">
+                <button onclick="closeDeleteModal()" style="background: #f0f0f0;">No</button>
+                <button style="background: var(--danger); color: white;" id="confirm-delete-btn">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="church-name-footer">Iglesia Bautista Getsemaní</div>
+    </footer>
+</div>
+
+<script>
+    const planAnualFijo = ["Génesis 1 a 3", "Génesis 4 a 6", "Génesis 7 a 9", "Génesis 10 a 11", "Job 1 a 4", "Job 5 a 7", "Job 8 a 10", "Job 11 a 13", "Job 14 a 17", "Job 18 a 20", "Job 21 a 24", "Job 25 a 27", "Job 28 a 31", "Job 32 a 34", "Job 35 a 38", "Job 39 a 42", "Génesis 12 a 15", "Génesis 16 a 19", "Génesis 20 a 22", "Génesis 23 a 26", "Génesis 27 a 29", "Génesis 30 a 32", "Génesis 33 a 36", "Génesis 37 a 39", "Génesis 40 a 42", "Génesis 43 a 46", "Génesis 47 a 50", "Éxodo 1 a 4", "Éxodo 5 a 7", "Éxodo 8 a 10", "Éxodo 11 a 13", "Éxodo 14 a 17", "Éxodo 18 a 20", "Éxodo 21 a 24", "Éxodo 25 a 27", "Éxodo 28 a 31", "Éxodo 32 a 34", "Éxodo 35 a 37", "Éxodo 38 a 40", "Levítico 1 a 4", "Levítico 5 a 7", "Levítico 8 a 10", "Levítico 11 a 13", "Levítico 14 a 16", "Levítico 17 a 19", "Levítico 20 a 23", "Levítico 24 a 27", "Números 1 a 3", "Números 4 a 6", "Números 7 a 10", "Números 11 a 14", "Números 15 a 17", "Números 18 a 20", "Números 21 a 24", "Números 25 a 27", "Números 28 a 30", "Números 31 a 33", "Números 34 a 36", "Deuteronomio 1 a 3", "Deuteronomio 4 a 6", "Deuteronomio 7 a 9", "Deuteronomio 10 a 12", "Deuteronomio 13 a 16", "Deuteronomio 17 a 19", "Deuteronomio 20 a 22", "Deuteronomio 23 a 25", "Deuteronomio 26 a 28", "Deuteronomio 29 a 31", "Deuteronomio 32 a 34", "Josué 1 a 4", "Josué 5 a 7", "Josué 8 a 11", "Josué 12 a 15", "Josué 16 a 18", "Josué 19 a 21", "Josué 22 a 24", "Jueces 1 a 4", "Jueces 5 a 8", "Jueces 9 a 12", "Jueces 13 a 15", "Jueces 16 a 18", "Jueces 19 a 21", "Rut 1 a 4", "1 Samuel 1 a 3", "1 Samuel 4 a 7", "1 Samuel 8 a 10", "1 Samuel 11 a 13", "1 Samuel 14 a 16", "1 Samuel 17 a 20", "1 Samuel 21 a 24", "1 Samuel 25 a 28", "1 Samuel 29 a 31", "2 Samuel 1 a 4", "2 Samuel 5 a 8", "2 Samuel 9 a 12", "2 Samuel 13 a 15", "2 Samuel 16 a 18", "2 Samuel 19 a 21", "2 Samuel 22 a 24", "Salmos 1 a 3", "Salmos 4 a 6", "Salmos 7 a 9", "Salmos 10 a 12", "Salmos 13 a 15", "Salmos 16 a 18", "Salmos 19 a 21", "Salmos 22 a 24", "Salmos 25 a 27", "Salmos 28 a 30", "Salmos 31 a 33", "Salmos 34 a 36", "Salmos 37 a 39", "Salmos 40 a 42", "Salmos 43 a 45", "Salmos 46 a 48", "Salmos 49 a 51", "Salmos 52 a 54", "Salmos 55 a 57", "Salmos 58 a 60", "Salmos 61 a 63", "Salmos 64 a 66", "Salmos 67 a 69", "Salmos 70 a 72", "Salmos 73 a 75", "Salmos 76 a 78", "Salmos 79 a 81", "Salmos 82 a 84", "Salmos 85 a 87", "Salmos 88 a 90", "Salmos 91 a 93", "Salmos 94 a 96", "Salmos 97 a 99", "Salmos 100 a 102", "Salmos 103 a 105", "Salmos 106 a 108", "Salmos 109 a 111", "Salmos 112 a 114", "Salmos 115 a 118", "Salmos 119", "Salmos 120 a 123", "Salmos 124 a 126", "Salmos 127 a 129", "Salmos 130 a 132", "Salmos 133 a 135", "Salmos 136 a 138", "Salmos 139 a 141", "Salmos 142 a 144", "Salmos 145 a 147", "Salmos 148 a 150", "1 Reyes 1 a 4", "Proverbios 1 a 3", "Proverbios 4 a 7", "Proverbios 8 a 11", "Proverbios 12 a 14", "Proverbios 15 a 18", "Proverbios 19 a 21", "Proverbios 22 a 24", "Proverbios 25 a 28", "Proverbios 29 a 31", "Eclesiastés 1 a 3", "Eclesiastés 4 a 6", "Eclesiastés 7 a 9", "Eclesiastés 10 a 12", "Cantares 1 a 4", "Cantares 5 a 8", "1 Reyes 5 a 7", "1 Reyes 8 a 10", "1 Reyes 11 a 13", "1 Reyes 14 a 16", "1 Reyes 17 a 19", "1 Reyes 20 a 22", "2 Reyes 1 a 3", "2 Reyes 4 a 6", "2 Reyes 7 a 10", "2 Reyes 11 a 13", "Joel 1 a 3", "2 Reyes 14 / Jonás 1 a 4", "Amós 1 a 3", "Amós 4 a 6", "Amós 7 a 9", "2 Reyes 15 a 17", "Oseas 1 a 4", "Oseas 5 a 7", "Oseas 8 a 10", "Oseas 11 a 14", "2 Reyes 18 y 19", "Isaías 1 a 3", "Isaías 4 a 6", "Isaías 7 a 9", "Isaías 10 a 12", "Isaías 13 a 15", "Isaías 16 a 18", "Isaías 19 a 21", "Isaías 22 a 24", "Isaías 25 a 27", "Isaías 28 a 30", "Isaías 31 a 33", "Isaías 34 a 36", "Isaías 37 a 39 / 2 Reyes 20", "Isaías 40 a 42", "Isaías 43 a 45", "Isaías 46 a 48", "Isaías 49 a 51", "Isaías 52 a 54", "Isaías 55 a 57", "Isaías 58 a 60", "Isaías 61 a 63", "Isaías 64 a 66", "Miqueas 1 a 4", "Miqueas 5 a 7", "Nahúm 1 a 3", "Sofonías 1 a 3", "Habacuc 1 a 3", "Abdías 1 / Jeremías 1", "Jeremías 2 a 5", "Jeremías 6 a 8", "Jeremías 9 a 12", "Jeremías 13 a 16", "Jeremías 17 a 20", "Jeremías 21 a 23", "Jeremías 24 a 26", "Jeremías 27 a 29", "Jeremías 30 a 32", "Jeremías 33 a 37", "2 Reyes 25", "Jeremías 38 a 42", "Jeremías 43 a 46", "Jeremías 47 a 49", "Jeremías 50 a 52", "Lamentaciones 1 a 5", "1 Crónicas 1 a 3", "1 Crónicas 4 a 6", "1 Crónicas 7 a 9", "1 Crónicas 10 a 13", "1 Crónicas 14 a 16", "1 Crónicas 17 a 19", "1 Crónicas 20 a 23", "1 Crónicas 24 a 26", "1 Crónicas 27 a 29", "2 Crónicas 1 a 3", "2 Crónicas 4 a 6", "2 Crónicas 7 a 9", "2 Crónicas 10 a 13", "2 Crónicas 14 a 16", "2 Crónicas 17 a 19", "2 Crónicas 20 a 22", "2 Crónicas 23 a 25", "2 Crónicas 26 a 29", "2 Crónicas 30 a 33", "2 Crónicas 34 a 36", "2 Reyes 20 a 24", "Ezequiel 1 a 4", "Ezequiel 5 a 8", "Ezequiel 9 a 12", "Ezequiel 13 a 16", "Ezequiel 17 a 20", "Ezequiel 21 a 24", "Ezequiel 25 a 27", "Ezequiel 28 a 30", "Ezequiel 31 a 33", "Ezequiel 34 a 36", "Ezequiel 37 a 39", "Ezequiel 40 a 42", "Ezequiel 43 a 45", "Ezequiel 46 a 48", "Daniel 1 a 3", "Daniel 4 a 6", "Daniel 7 a 9", "Daniel 10 a 12", "Ester 1 a 3", "Ester 4 a 7", "Ester 8 a 10", "Esdras 1 a 4", "Hageo 1 y 2 / Zacarías 1", "Zacarías 2 a 5", "Zacarías 6 a 10", "Zacarías 11 a 14", "Esdras 5 a 7", "Esdras 8 a 10", "Nehemías 1 a 3", "Nehemías 4 a 6", "Nehemías 7 a 9", "Nehemías 10 a 13", "Malaquías 1 a 4", "Mateo 1 a 4", "Mateo 5 a 7", "Mateo 8 a 11", "Mateo 12 a 15", "Mateo 16 a 19", "Mateo 20 a 22", "Mateo 23 a 25", "Mateo 26 a 28", "Marcos 1 a 3", "Marcos 4 a 6", "Marcos 7 a 10", "Marcos 11 a 13", "Marcos 14 a 16", "Lucas 1 a 3", "Lucas 4 a 6", "Lucas 7 a 9", "Lucas 10 a 13", "Lucas 14 a 17", "Lucas 18 a 21", "Lucas 22 a 24", "Juan 1 a 3", "Juan 4 a 6", "Juan 7 a 10", "Juan 11 a 13", "Juan 14 a 17", "Juan 18 a 21", "Hechos 1 a 3", "Hechos 4 a 6", "Hechos 7 a 9", "Hechos 10 a 13", "Santiago 1 y 2", "Santiago 3 a 5", "Hechos 14 / Gálatas 1 a 3", "Gálatas 4 a 6", "Hechos 15 a 19", "1 Tesalonicenses 1 a 5", "2 Tesalonicenses 1 a 3", "1 Corintios 1 a 4", "1 Corintios 5 a 8", "1 Corintios 9 a 12", "1 Corintios 13 a 16", "2 Corintios 1 a 3", "2 Corintios 4 a 6", "2 Corintios 7 a 9", "2 Corintios 10 a 13", "Romanos 1 a 4", "Romanos 5 a 8", "Romanos 9 a 11", "Romanos 12 a 16", "Hechos 20 a 22", "Hechos 23 a 25", "Hechos 26 a 28", "Efesios 1 a 3", "Efesios 4 a 6", "Filipenses 1 a 4", "Colosenses 1 a 4", "Hebreos 1 a 4", "Hebreos 5 a 7", "Hebreos 8 a 10", "Hebreos 11 a 13", "Filemón 1", "1 Pedro 1 y 2", "1 Pedro 3 a 5", "2 Pedro 1 a 3", "1 Timoteo 1 a 3", "1 Timoteo 4 a 6", "Tito 1 a 3", "2 Timoteo 1 a 4", "1 Juan 1 y 2", "1 Juan 3 a 5", "2 Juan 1", "3 Juan 1", "Judas 1", "Apocalipsis 1 a 3", "Apocalipsis 4 a 6", "Apocalipsis 7 a 9", "Apocalipsis 10 a 12", "Apocalipsis 13 a 15", "Apocalipsis 16 a 18", "Apocalipsis 19 a 21", "Apocalipsis 22"];
+    const lAT = [{n: "Génesis", c: 50, s: "GEN"}, {n: "Éxodo", c: 40, s: "EXO"}, {n: "Levítico", c: 27, s: "LEV"}, {n: "Números", c: 36, s: "NUM"}, {n: "Deuteronomio", c: 34, s: "DEU"}, {n: "Josué", c: 24, s: "JOS"}, {n: "Jueces", c: 21, s: "JDG"}, {n: "Rut", c: 4, s: "RUT"}, {n: "1 Samuel", c: 31, s: "1SA"}, {n: "2 Samuel", c: 24, s: "2SA"}, {n: "1 Reyes", c: 22, s: "1KI"}, {n: "2 Reyes", c: 25, s: "2KI"}, {n: "1 Crónicas", c: 29, s: "1CH"}, {n: "2 Crónicas", c: 36, s: "2CH"}, {n: "Esdras", c: 10, s: "EZR"}, {n: "Nehemías", c: 13, s: "NEH"}, {n: "Ester", c: 10, s: "EST"}, {n: "Job", c: 42, s: "JOB"}, {n: "Salmos", c: 150, s: "PSA"}, {n: "Proverbios", c: 31, s: "PRO"}, {n: "Eclesiastés", c: 12, s: "ECC"}, {n: "Cantares", c: 8, s: "SNG"}, {n: "Isaías", c: 66, s: "ISA"}, {n: "Jeremías", c: 52, s: "JER"}, {n: "Lamentaciones", c: 5, s: "LAM"}, {n: "Ezequiel", c: 48, s: "EZK"}, {n: "Daniel", c: 12, s: "DAN"}, {n: "Oseas", c: 14, s: "HOS"}, {n: "Joel", c: 3, s: "JOL"}, {n: "Amós", c: 9, s: "AMO"}, {n: "Abdías", c: 1, s: "OBA"}, {n: "Jonás", c: 4, s: "JON"}, {n: "Miqueas", c: 7, s: "MIC"}, {n: "Nahúm", c: 3, s: "NAM"}, {n: "Habacuc", c: 3, s: "HAB"}, {n: "Sofonías", c: 3, s: "ZEP"}, {n: "Hageo", c: 2, s: "HAG"}, {n: "Zacarías", c: 14, s: "ZEC"}, {n: "Malaquías", c: 4, s: "MAL"}];
+    const lNT = [{n: "Mateo", c: 28, s: "MAT"}, {n: "Marcos", c: 16, s: "MRK"}, {n: "Lucas", c: 24, s: "LUK"}, {n: "Juan", c: 21, s: "JHN"}, {n: "Hechos", c: 28, s: "ACT"}, {n: "Romanos", c: 16, s: "ROM"}, {n: "1 Corintios", c: 16, s: "1CO"}, {n: "2 Corintios", c: 13, s: "2CO"}, {n: "Gálatas", c: 6, s: "GAL"}, {n: "Efesios", c: 6, s: "EPH"}, {n: "Filipenses", c: 4, s: "PHP"}, {n: "Colosenses", c: 4, s: "COL"}, {n: "1 Tesalonicenses", c: 5, s: "1TH"}, {n: "2 Tesalonicenses", c: 3, s: "2TH"}, {n: "1 Timoteo", c: 6, s: "1TI"}, {n: "2 Timoteo", c: 4, s: "2TI"}, {n: "Tito", c: 3, s: "TIT"}, {n: "Filemón", c: 1, s: "PHM"}, {n: "Hebreos", c: 13, s: "HEB"}, {n: "Santiago", c: 5, s: "JAS"}, {n: "1 Pedro", c: 5, s: "1PE"}, {n: "2 Pedro", c: 3, s: "2PE"}, {n: "1 Juan", c: 5, s: "1JN"}, {n: "2 Juan", c: 1, s: "2JN"}, {n: "3 Juan", c: 1, s: "3JN"}, {n: "Judas", c: 1, s: "JUD"}, {n: "Apocalipsis", c: 22, s: "REV"}];
+
+    let currentDays = 365, pAT = [], pNT = [], pSA = [], progress = {}, dateToDel = null;
+
+    function actualizarRacha() {
+        const es = getEntries();
+        if (!es.length) { document.getElementById('streak-count').innerText = "0 DÍAS"; return; }
+        let fechasUnicas = [...new Set(es.map(e => e.f))].sort((a, b) => b.localeCompare(a));
+        let streak = 0;
+        let fechaHoy = new Date(); fechaHoy.setHours(12,0,0,0);
+        let ultimaFechaAnotada = new Date(fechasUnicas + "T12:00:00");
+        let diferenciaHoyUltima = (fechaHoy - ultimaFechaAnotada) / (1000 * 60 * 60 * 24);
+        if (diferenciaHoyUltima > 1) { document.getElementById('streak-count').innerText = "0 DÍAS"; return; }
+        streak = 1;
+        for (let i = 0; i < fechasUnicas.length - 1; i++) {
+            let d1 = new Date(fechasUnicas[i] + "T12:00:00");
+            let d2 = new Date(fechasUnicas[i+1] + "T12:00:00");
+            let diff = (d1 - d2) / (1000 * 60 * 60 * 24);
+            if (diff <= 2) { streak++; } else { break; }
+        }
+        document.getElementById('streak-count').innerText = `${streak} ${streak === 1 ? 'DÍA' : 'DÍAS'}`;
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('feedback-toast');
+        toast.innerText = msg; toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2000);
+    }
+
+    function updateName() {
+        const name = localStorage.getItem('getsemani_user_name') || "Francisco Solares";
+        document.getElementById('user-header-name').innerText = name;
+    }
+
+    function openConfigModal() {
+        document.getElementById('user-name-input').value = localStorage.getItem('getsemani_user_name') || "";
+        document.getElementById('config-plan-selector').value = localStorage.getItem('getsemani_selected_plan_days') || "365";
+        document.getElementById('config-font-selector').value = localStorage.getItem('getsemani_font_pref') || "sans";
+        document.getElementById('config-modal').classList.add('active');
+    }
+
+    function updateAppFont() {
+        const font = document.getElementById('config-font-selector').value;
+        document.body.classList.toggle('font-serif', font === 'serif');
+        localStorage.setItem('getsemani_font_pref', font);
+    }
+
+    function saveConfig() {
+        const name = document.getElementById('user-name-input').value.trim();
+        const plan = document.getElementById('config-plan-selector').value;
+        if(name) localStorage.setItem('getsemani_user_name', name);
+        localStorage.setItem('getsemani_selected_plan_days', plan);
+        updateName(); updateAppFont(); initPlan();
+        document.getElementById('config-modal').classList.remove('active');
+    }
+
+    function initPlan() {
+        currentDays = parseInt(localStorage.getItem('getsemani_selected_plan_days') || "365");
+        const lSA = [{n: "Salmos", c: 150}, {n: "Proverbios", c: 31}, {n: "Eclesiastés", c: 12}, {n: "Cantares", c: 8}];
+        pAT = generarP(lAT, currentDays); pNT = generarP(lNT, currentDays); pSA = generarP(lSA, currentDays); 
+        progress = JSON.parse(localStorage.getItem(`getsemani_plan_vFinal_${currentDays}`)) || {};
+        document.getElementById('diario-fecha').valueAsDate = new Date();
+        cargarDiario(); renderGrid(); renderDay(1); actualizarRacha();
+    }
+
+    function generarP(lista, dias) {
+        let p = [], cap = 1, idx = 0, total = lista.reduce((a, l) => a + l.c, 0);
+        for (let d = 1; d <= dias; d++) {
+            let meta = Math.round((total / dias) * d), caps = Math.max(1, meta - Math.round((total / dias) * (d - 1))), ini = `${lista[idx].n} ${cap}`, fin = "";
+            while (caps > 0 && idx < lista.length) {
+                let disp = lista[idx].c - cap + 1;
+                if (disp > caps) { cap += caps; fin = `${lista[idx].n} ${cap - 1}`; caps = 0; }
+                else { caps -= disp; fin = `${lista[idx].n} ${lista[idx].c}`; if (idx < lista.length - 1) { idx++; cap = 1; } else caps = 0; }
+            }
+            p.push(ini === fin ? ini : `${ini} - ${fin}`);
+        }
+        return p;
+    }
+
+    function toggleC(d, t) {
+        const isDone = !!progress[d+'_'+t];
+        progress[d+'_'+t] = !isDone;
+        localStorage.setItem(`getsemani_plan_vFinal_${currentDays}`, JSON.stringify(progress));
+        if(!isDone) {
+            const name = localStorage.getItem('getsemani_user_name') || "";
+            const firstName = name.split(' ');
+            showToast(firstName ? `¡Bien hecho ${firstName}!` : "¡Bien hecho!");
+        }
+        renderDay(d); renderGrid();
+    }
+
+    function renderDay(d) {
+        const titleEl = document.getElementById('day-title-hoy');
+        if(titleEl) titleEl.innerText = `Día ${d}`;
+        const list = document.getElementById('list'), tag = document.getElementById('status-tag');
+        let done = false;
+        if(currentDays === 365) {
+            done = !!progress[d+'_fixed'];
+            list.innerHTML = `<div class="check-item fixed-reading" onclick="toggleC(${d}, 'fixed')"><input type="checkbox" ${done?'checked':''}><div><small style="opacity:0.5; font-weight:700; text-transform:uppercase; font-size:0.6rem;">Lectura Única</small><br><strong>${planAnualFijo[d-1]}</strong></div></div>`;
+        } else {
+            done = progress[d+'_at'] && progress[d+'_nt'] && progress[d+'_sa'];
+            list.innerHTML = `
+                <div class="check-item at" onclick="toggleC(${d}, 'at')"><input type="checkbox" ${progress[d+'_at']?'checked':''}><div><small style="opacity:0.5; font-weight:700; text-transform:uppercase; font-size:0.6rem;">Antiguo Testamento</small><br>${pAT[d-1]}</div></div>
+                <div class="check-item nt" onclick="toggleC(${d}, 'nt')"><input type="checkbox" ${progress[d+'_nt']?'checked':''}><div><small style="opacity:0.5; font-weight:700; text-transform:uppercase; font-size:0.6rem;">Nuevo Testamento</small><br>${pNT[d-1]}</div></div>
+                <div class="check-item sa" onclick="toggleC(${d}, 'sa')"><input type="checkbox" ${progress[d+'_sa']?'checked':''}><div><small style="opacity:0.5; font-weight:700; text-transform:uppercase; font-size:0.6rem;">Salmos/Sabiduría</small><br>${pSA[d-1]}</div></div>`;
+        }
+        tag.innerText = done ? 'LOGRADO' : 'PENDIENTE';
+        tag.style.background = done ? 'var(--accent)' : '#eee'; tag.style.color = done ? 'white' : '#999';
+        document.querySelectorAll('.grid-day').forEach(el => el.classList.remove('active-day'));
+        const act = document.querySelector(`.grid-day:nth-child(${d})`); if(act) act.classList.add('active-day');
+        updateProg();
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('grid'); grid.innerHTML = '';
+        for(let i=1; i<=currentDays; i++) {
+            let isComplete = (currentDays===365 ? progress[i+'_fixed'] : (progress[i+'_at']&&progress[i+'_nt']&&progress[i+'_sa']));
+            grid.innerHTML += `<div class="grid-day ${isComplete?'complete':''}" onclick="renderDay(${i}); showTab('hoy')">${i}</div>`;
+        }
+    }
+
+    function updateProg() {
+        let completed = 0;
+        for (let i = 1; i <= currentDays; i++) { 
+            if(currentDays === 365) { if(progress[i+'_fixed']) completed++; }
+            else { if(progress[i+'_at'] && progress[i+'_nt'] && progress[i+'_sa']) completed++; }
+        }
+        let per = Math.round((completed / currentDays) * 100) || 0;
+        const fill = document.getElementById('bar-fill');
+        if(fill) fill.style.width = per + '%';
+        const txt = document.getElementById('prog-txt');
+        if(txt) txt.innerText = `PROGRESO: ${per}%`;
+        const frac = document.getElementById('prog-fraction');
+        if(frac) frac.innerText = `${completed} / ${currentDays} días`;
+    }
+
+    function guardarDiario() {
+        const f = document.getElementById('diario-fecha').value; if(!f) return;
+        const d = { 
+            cita: document.getElementById('diario-cita').value, 
+            q1: document.getElementById('diario-q1').value, 
+            q2: document.getElementById('diario-q2').value, 
+            q3: document.getElementById('diario-q3').value 
+        };
+        localStorage.setItem(`getsemani_diario_${f}`, JSON.stringify(d));
+        actualizarRacha();
+        const name = localStorage.getItem('getsemani_user_name') || "";
+        const firstName = name.split(' ');
+        showToast(firstName ? `¡Bien hecho ${firstName}!` : "¡Bien hecho!");
+        const btn = document.querySelector('.btn-guardar'); btn.innerText = "¡REGISTRADO!";
+        
+        setTimeout(() => {
+            btn.innerText = "Guardar Registro";
+            document.getElementById('diario-cita').value = "";
+            document.getElementById('diario-q1').value = "";
+            document.getElementById('diario-q2').value = "";
+            document.getElementById('diario-q3').value = "";
+            cargarHistorial(); 
+        }, 1200);
+    }
+
+    function cargarDiario() {
+        const f = document.getElementById('diario-fecha').value, d = JSON.parse(localStorage.getItem(`getsemani_diario_${f}`));
+        document.getElementById('diario-cita').value = d?.cita || "";
+        document.getElementById('diario-q1').value = d?.q1 || "";
+        document.getElementById('diario-q2').value = d?.q2 || "";
+        document.getElementById('diario-q3').value = d?.q3 || "";
+    }
+
+    function getEntries() {
+        const es = []; for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i); if (k && k.startsWith("getsemani_diario_")) es.push({ f: k.replace("getsemani_diario_", ""), d: JSON.parse(localStorage.getItem(k)) });
+        }
+        return es.sort((a, b) => b.f.localeCompare(a.f));
+    }
+
+    function generateShareableHTML(entries, title) {
+        const name = localStorage.getItem('getsemani_user_name') || "Francisco Solares";
+        return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:'Inter',sans-serif;background:#fff;color:#111;padding:20px;max-width:600px;margin:0 auto;}.header{text-align:center;border-bottom:2px solid #FF6122;padding-bottom:15px;margin-bottom:25px;}.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:20px;border:1px solid #eee;box-shadow:0 4px 15px rgba(0,0,0,0.02);}.date{font-weight:800;color:#FF6122;font-size:12px;text-transform:uppercase;margin-bottom:10px;}.cita{font-size:18px;font-weight:700;margin-bottom:15px;}.q-title{font-size:10px;font-weight:700;color:#999;text-transform:uppercase;margin-bottom:4px;}.q-text{font-size:14px;line-height:1.5;margin-bottom:12px;}.footer{text-align:center;margin-top:40px;opacity:0.5;font-size:12px;}</style></head><body><div class="header"><h1>${title.toUpperCase()}</h1><p>IB GETSEMANÍ</p></div>${entries.map(e=>`<div class="card"><div class="date">${e.f}</div><div class="cita">"${e.d.cita}"</div><div class="q-title">¿Qué me dijo Dios en este pasaje?</div><div class="q-text">${e.d.q1||"—"}</div><div class="q-title">¿Cuál es mi respuesta?</div><div class="q-text">${e.d.q2||"—"}</div><div class="q-title">Experiencia del día</div><div class="q-text">${e.d.q3||"—"}</div></div>`).join('')}<div class="footer"><p>Reporte de ${name}</p></div></body></html>`;
+    }
+
+    async function shareFile(content, filename, title) {
+        const file = new File([content], filename, { type: 'text/html' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: title, text: `Reporte de ${localStorage.getItem('getsemani_user_name')}` });
+        } else {
+            const url = URL.createObjectURL(file); const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+        }
+    }
+
+    function compartirTodoHTML() {
+        const entries = getEntries(); if(!entries.length) return;
+        shareFile(generateShareableHTML(entries, 'Diario Completo'), 'Diario_Getsemani.html', 'Diario Completo');
+    }
+
+    function compartirMesHTML(mesLabel) {
+        const ms = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        const filtrados = getEntries().filter(e => {
+            const d = new Date(e.f + "T12:00:00");
+            return `${ms[d.getMonth()]} ${d.getFullYear()}` === mesLabel;
+        });
+        shareFile(generateShareableHTML(filtrados, 'Diario de ' + mesLabel), `Diario_${mesLabel.replace(' ','_')}.html`, 'Diario de ' + mesLabel);
+    }
+
+    function updateBibleBooks() {
+        const test = document.getElementById('bible-testament').value, sel = document.getElementById('bible-book');
+        const data = test === 'at' ? lAT : lNT;
+        sel.innerHTML = data.map(b => `<option value="${b.n}" data-caps="${b.c}" data-slug="${b.s}">${b.n}</option>`).join('');
+        updateBibleChapters();
+    }
+    function updateBibleChapters() {
+        const bookSel = document.getElementById('bible-book'), caps = parseInt(bookSel.options[bookSel.selectedIndex].dataset.caps), sel = document.getElementById('bible-chapter');
+        sel.innerHTML = Array.from({length: caps}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('');
+    }
+    function goToBible() {
+        const bookSel = document.getElementById('bible-book'), slug = bookSel.options[bookSel.selectedIndex].dataset.slug, bookName = bookSel.value, cap = document.getElementById('bible-chapter').value, plat = document.getElementById('bible-platform').value;
+        if(plat === 'biblegateway') window.open(`https://www.biblegateway.com/passage/?search=${encodeURIComponent(bookName + ' ' + cap)}&version=RVR1960`, '_blank');
+        else window.open(`https://www.bible.com/bible/149/${slug}.${cap}.RVR1960`, '_blank');
+    }
+
+    function openDeleteModal(f) { 
+        dateToDel = f; 
+        const label = document.getElementById('delete-date-label');
+        if(label) label.innerText = f; 
+        const modal = document.getElementById('delete-modal');
+        if(modal) modal.classList.add('active'); 
+    }
+    function closeDeleteModal() { document.getElementById('delete-modal').classList.remove('active'); }
+    document.getElementById('confirm-delete-btn').onclick = () => { if(dateToDel) { localStorage.removeItem(`getsemani_diario_${dateToDel}`); cargarHistorial(); closeDeleteModal(); actualizarRacha(); } }
+    function toggleFolder(id) { 
+        const title = document.getElementById('t-'+id);
+        const content = document.getElementById('c-'+id);
+        if(title) title.classList.toggle('open'); 
+        if(content) content.classList.toggle('open'); 
+    }
+
+    function cargarHistorial() {
+        const l = document.getElementById('historial-lista'); if(!l) return;
+        l.innerHTML = "";
+        const query = document.getElementById('historial-search').value.toLowerCase();
+        let es = getEntries();
+        if (query) {
+            es = es.filter(e => e.d.cita.toLowerCase().includes(query) || e.d.q1.toLowerCase().includes(query) || e.d.q2.toLowerCase().includes(query) || e.d.q3.toLowerCase().includes(query));
+        }
+        if (!es.length) { l.innerHTML = "<p style='text-align:center; opacity:0.3; padding: 20px; font-size: 0.8rem;'>Sin registros guardados.</p>"; return; }
+        const gs = {}, ms = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        es.forEach(e => { const d = new Date(e.f + "T12:00:00"), lbl = `${ms[d.getMonth()]} ${d.getFullYear()}`; if (!gs[lbl]) gs[lbl] = []; gs[lbl].push(e); });
+        Object.keys(gs).forEach((m, idx) => {
+            const id = 'f' + idx, fol = document.createElement("div"); fol.className = "history-folder";
+            fol.innerHTML = `<div class="folder-title" id="t-${id}" onclick="if(!event.target.closest('button')) toggleFolder('${id}')"><span>📁 ${m}</span><button class="btn-folder-share" onclick="compartirMesHTML('${m}')">Compartir</button></div>
+            <div class="folder-content ${query?'open':''}" id="c-${id}">${gs[m].map(e => `<div class="history-card">
+            <div class="history-date"><span>📅 ${e.f}</span><button style="background:none; border:none; color:var(--danger); cursor:pointer;" onclick="openDeleteModal('${e.f}')">🗑️</button></div>
+            <div class="history-entry"><strong>📜 Cita biblica</strong>${e.d.cita||"—"}</div>
+            <div class="history-entry"><strong>💡 ¿Qué me dijo Dios en este pasaje?</strong>${e.d.q1||"—"}</div>
+            <div class="history-entry"><strong>🙏 ¿Cuál es mi respuesta?</strong>${e.d.q2||"—"}</div>
+            <div class="history-entry"><strong>🌟 Experiencia del día</strong>${e.d.q3||"—"}</div></div>`).join('')}</div>`;
+            l.appendChild(fol);
+        });
+    }
+
+    function showTab(t) {
+        ['hoy', 'plan', 'diario', 'historial', 'lectura'].forEach(id => { 
+            const v = document.getElementById('v-'+id); if(v) v.classList.toggle('hidden', id!==t); 
+            const btn = document.getElementById('t-'+id); if(btn) btn.classList.toggle('active', id===t); 
+        });
+        if (t === 'historial') cargarHistorial();
+        if (t === 'lectura') updateBibleBooks();
+    }
+
+    function setTheme(t, el) {
+        document.body.className = document.body.className.replace(/theme-\w+(-\w+)?/g, '');
+        if(t) document.body.classList.add(t);
+        document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+        if(el && el.classList) el.classList.add('active');
+        localStorage.setItem('getsemani_color_persistent', t);
+    }
+
+    window.onload = () => {
+        const savedTheme = localStorage.getItem('getsemani_color_persistent') || '';
+        const dots = [...document.querySelectorAll('.dot')];
+        const foundDot = dots.find(d => d.getAttribute('data-theme') === savedTheme);
+        const activeDot = foundDot || dots;
+        setTheme(savedTheme, activeDot);
+        const savedFont = localStorage.getItem('getsemani_font_pref') || 'sans';
+        if (savedFont === 'serif') document.body.classList.add('font-serif');
+        updateName(); initPlan();
+        if (!localStorage.getItem('getsemani_user_name')) openConfigModal();
+    };
+</script>
+</body>
+</html>
